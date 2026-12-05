@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leona — 岛与雪 · 旅行、AI 工具与长期主义</title>
+<meta name="description" content="Leona，前瑞银财富规划师。经营境外深度游品牌「岛与雪」，为旅行行业做白标工具与 AI 自动化。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C1114;
+    --surface:#12191E;
+    --surface-hover:rgba(230,235,237,.035);
+    --line:rgba(220,228,232,.10);
+    --line-strong:rgba(220,228,232,.22);
+    --ink:#ECF0F1;
+    --ink-2:#9AA6AC;
+    --ink-3:#657278;
+    --sand:#E2B887;
+    --ice:#9AC7D1;
+    --chip:rgba(154,199,209,.09);
+    --sans:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    --serif:"Instrument Serif","Noto Serif SC","Songti SC","Source Han Serif SC",serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;overflow-x:hidden}
+  body{
+    background:var(--bg);
+    color:var(--ink-2);
+    font:15px/1.78 var(--sans);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--sand);color:var(--bg)}
+
+  .spot{
+    pointer-events:none;position:fixed;inset:0;z-index:0;
+    background:radial-gradient(640px circle at var(--x,28%) var(--y,22%),rgba(154,199,209,.065),transparent 68%);
+  }
+
+  .shell{
+    position:relative;z-index:1;
+    max-width:1180px;margin:0 auto;padding:0 48px;
+    display:grid;grid-template-columns:4.6fr 7.4fr;gap:72px;
+  }
+
+  /* 左侧固定档案栏 */
+  .side{
+    position:sticky;top:0;height:100vh;
+    padding:88px 0 56px;
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .eyebrow{
+    font:500 11px/1 var(--mono);
+    letter-spacing:.22em;color:var(--ink-3);text-transform:uppercase;
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{
+    content:"";width:6px;height:6px;border-radius:50%;
+    background:var(--sand);box-shadow:0 0 12px rgba(226,184,135,.6);
+  }
+  .name{
+    margin-top:20px;
+    font:400 64px/.98 var(--serif);
+    color:var(--ink);letter-spacing:-.01em;
+  }
+  .role{
+    margin-top:18px;font-size:17px;line-height:1.55;
+    color:var(--ink);font-weight:500;
+  }
+  .lead{margin-top:14px;max-width:330px;font-size:14px;line-height:1.75;color:var(--ink-2)}
+
+  .creds{
+    margin-top:24px;display:flex;flex-wrap:wrap;gap:8px;max-width:340px;
+  }
+  .creds span{
+    font:400 11px/1 var(--mono);letter-spacing:.04em;
+    color:var(--ink-2);border:1px solid var(--line);
+    padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.015);
+  }
+
+  .nav{margin-top:44px;display:flex;flex-direction:column;gap:13px}
+  .nav a{
+    display:flex;align-items:center;gap:14px;
+    font:500 12px/1 var(--mono);letter-spacing:.16em;
+    color:var(--ink-3);text-transform:uppercase;width:max-content;
+    transition:color .2s;
+  }
+  .nav a i{font-style:normal;color:var(--ink-3);opacity:.6;font-size:11px}
+  .nav a::before{
+    content:"";height:1px;width:26px;background:var(--ink-3);
+    transition:width .25s ease,background .25s ease;
+  }
+  .nav a:hover,.nav a.on{color:var(--ink)}
+  .nav a:hover::before,.nav a.on::before{width:54px;background:var(--sand)}
+
+  .side-foot{display:flex;flex-direction:column;gap:14px}
+  .coords{font:400 11px/1.5 var(--mono);color:var(--ink-3);letter-spacing:.06em}
+  .links{display:flex;flex-wrap:wrap;gap:20px;font-size:13px}
+  .links a{
+    color:var(--ink-2);border-bottom:1px solid var(--line);
+    padding-bottom:2px;transition:color .2s,border-color .2s;
+  }
+  .links a:hover{color:var(--sand);border-color:var(--sand)}
+
+  /* 右侧主内容 */
+  main{padding:88px 0 96px;min-width:0}
+  section{padding-bottom:92px;scroll-margin-top:64px}
+  section:last-child{padding-bottom:0}
+
+  .sec-head{
+    display:flex;align-items:center;gap:14px;
+    margin-bottom:28px;
+  }
+  .sec-head .no{font:400 11px/1 var(--mono);color:var(--sand);letter-spacing:.14em}
+  .sec-head h2{
+    font:500 12px/1 var(--sans);letter-spacing:.22em;
+    color:var(--ink);text-transform:uppercase;
+  }
+  .sec-head::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  p + p{margin-top:15px}
+  strong{color:var(--ink);font-weight:500}
+
+  /* 01 多面矩阵 */
+  .prose{max-width:600px}
+  .facets{
+    margin-top:34px;
+    display:grid;grid-template-columns:1fr 1fr;
+    border-top:1px solid var(--line);
+  }
+  .facet{padding:22px 24px 22px 0;border-bottom:1px solid var(--line)}
+  .facet:nth-child(odd){border-right:1px solid var(--line)}
+  .facet:nth-child(even){padding-left:24px;padding-right:0}
+  .facet .k{
+    display:flex;justify-content:space-between;align-items:center;
+    font:400 11px/1 var(--mono);letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;
+  }
+  .facet h3{margin-top:10px;font-size:15px;font-weight:600;color:var(--ink)}
+  .facet p{margin-top:6px;color:var(--ink-2);font-size:13.5px;line-height:1.68}
+
+  /* 02 作品列表 + 线框缩略卡 */
+  .list:hover .row:not(:hover){opacity:.52}
+  .row{
+    display:grid;grid-template-columns:168px 1fr;gap:24px;
+    padding:22px;margin:0 -22px;border-radius:10px;
+    transition:opacity .25s ease,background .25s ease;
+  }
+  .row:hover{background:var(--surface-hover)}
+  .row + .row{margin-top:4px}
+
+  .spec-box{
+    width:168px;aspect-ratio:16/10;border-radius:6px;
+    border:1px solid var(--line);background:var(--surface);
+    padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;
+    position:relative;overflow:hidden;
+    transition:border-color .25s ease;
+  }
+  .row:hover .spec-box{border-color:var(--line-strong)}
+  .spec-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+  .spec-top{display:flex;justify-content:space-between;font:400 9.5px/1 var(--mono);color:var(--ink-3);letter-spacing:.06em}
+  .spec-bars{display:flex;flex-direction:column;gap:5px}
+  .spec-bars span{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.07)}
+  .spec-bars span.a{width:78%;background:rgba(154,199,209,.35)}
+  .spec-bars span.b{width:54%;background:rgba(226,184,135,.38)}
+  .spec-bars span.c{width:66%}
+  .spec-foot{font:500 10px/1 var(--mono);color:var(--ink-2);letter-spacing:.04em}
+
+  .row h3{
+    font-size:16px;font-weight:600;color:var(--ink);
+    display:flex;align-items:baseline;gap:7px;
+  }
+  .row h3 .arr{
+    display:inline-block;font-size:13px;color:var(--ink-3);
+    transition:transform .2s ease,color .2s ease;
+  }
+  .row:hover h3{color:var(--sand)}
+  .row:hover h3 .arr{transform:translate(3px,-3px);color:var(--sand)}
+  .row p{margin-top:7px;font-size:14px;line-height:1.68}
+  .tags{margin-top:12px;display:flex;flex-wrap:wrap;gap:7px}
+  .tags span{
+    font:500 11.5px/1.2 var(--mono);
+    color:var(--ice);background:var(--chip);
+    padding:4px 10px;border-radius:999px;
+  }
+
+  /* 关键指标 */
+  .nums{
+    margin-top:32px;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    padding:22px 0;
+  }
+  .nums b{display:block;font:400 36px/1 var(--serif);color:var(--ink)}
+  .nums span{display:block;margin-top:8px;font-size:12px;color:var(--ink-3)}
+
+  /* 03 数字小店 */
+  .shop{border-top:1px solid var(--line)}
+  .item{
+    display:grid;grid-template-columns:32px 1fr auto;gap:16px;align-items:baseline;
+    padding:17px 0;border-bottom:1px solid var(--line);
+    transition:padding-left .2s ease;
+  }
+  .item:hover{padding-left:6px}
+  .item .idx{font:400 11px/1 var(--mono);color:var(--ink-3)}
+  .item h3{font-size:15px;font-weight:500;color:var(--ink);transition:color .2s}
+  .item p{font-size:13px;color:var(--ink-3);margin-top:2px}
+  .price{font:400 13px/1 var(--mono);color:var(--ink);white-space:nowrap}
+  .item:hover h3,.item:hover .price{color:var(--sand)}
+
+  /* 04 服务与合作 */
+  .svc-row{grid-template-columns:120px 1fr}
+  .meta{font:400 12px/1.6 var(--mono);color:var(--sand);padding-top:2px}
+
+  /* 05 联系 */
+  .contact-box{
+    border-top:1px solid var(--line);padding-top:36px;
+  }
+  .contact-box h3{
+    font:500 28px/1.35 "Noto Serif SC",var(--serif);
+    color:var(--ink);letter-spacing:-.01em;
+  }
+  .contact-box p{margin-top:12px;max-width:480px;font-size:14.5px}
+  .cta-bar{margin-top:26px;display:flex;flex-wrap:wrap;align-items:center;gap:20px}
+  .mail{
+    display:inline-flex;align-items:center;gap:12px;
+    font:400 13.5px/1.4 var(--mono);color:var(--ink);
+    background:var(--surface);border:1px solid var(--line-strong);
+    padding:11px 16px;border-radius:6px;cursor:pointer;
+    max-width:100%;word-break:break-all;text-align:left;
+    transition:border-color .2s,color .2s;
+  }
+  .mail:hover{color:var(--sand);border-color:var(--sand)}
+  .mail em{
+    font:400 11px/1 var(--sans);color:var(--ink-3);
+    white-space:nowrap;flex-shrink:0;
+  }
+  .ext-link{font-size:13.5px;color:var(--ink-2);border-bottom:1px solid var(--line);padding-bottom:2px}
+  .ext-link:hover{color:var(--sand);border-color:var(--sand)}
+  footer{margin-top:56px;font-size:12px;color:var(--ink-3);line-height:1.7}
+
+  /* 渐进增强：仅当脚本启用时才做滚动显现 */
+  html.js .rv{opacity:0;transform:translateY(10px);transition:opacity .55s ease,transform .55s ease}
+  html.js .rv.on{opacity:1;transform:none}
+
+  @media (max-width:960px){
+    .shell{display:block;padding:0 22px}
+    .side{position:static;height:auto;padding:56px 0 28px;border-bottom:1px solid var(--line)}
+    .name{font-size:50px}
+    .nav,.coords{display:none}
+    .side-foot{margin-top:24px}
+    main{padding:40px 0 64px}
+    section{padding-bottom:64px}
+    .facets{grid-template-columns:1fr}
+    .facet,.facet:nth-child(even){padding:18px 0;border-right:0}
+    .row,.svc-row{grid-template-columns:1fr;gap:12px;margin:0;padding:18px 0;border-radius:0;border-bottom:1px solid var(--line)}
+    .row:hover{background:none}
+    .spec-box{width:100%;max-width:220px}
+    .nums{grid-template-columns:repeat(2,1fr);gap:20px}
+    .item{grid-template-columns:26px 1fr auto;gap:10px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html.js .rv{opacity:1;transform:none;transition:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<div class="spot" id="spot"></div>
+
+<div class="shell">
+  <!-- 左侧固定栏 -->
+  <header class="side">
+    <div>
+      <div class="eyebrow">Islands &amp; Snow · 岛与雪</div>
+      <h1 class="name">Leona</h1>
+      <p class="role">前瑞银财富规划师，<br>现做境外旅行与行业 AI 工具。</p>
+      <p class="lead">经营深度游品牌「岛与雪」，同时给旅行同行做能直接收款的白标工具与自动化流程。</p>
+
+      <div class="creds">
+        <span>UBS 2017–2022</span>
+        <span>CFA Level II</span>
+        <span>SUFE 商科</span>
+        <span>ESTP-A</span>
+      </div>
+
+      <nav class="nav" id="nav" aria-label="页面章节">
+        <a href="#about"><i>01</i>关于</a>
+        <a href="#works"><i>02</i>作品</a>
+        <a href="#shop"><i>03</i>小店</a>
+        <a href="#services"><i>04</i>合作</a>
+        <a href="#contact"><i>05</i>联系</a>
+      </nav>
+    </div>
+
+    <div class="side-foot">
+      <div class="coords">04°10′N MALDIVES · 64°08′N ICELAND</div>
+      <div class="links">
+        <a href="mailto:nguyenphuongtrinh38370@gmail.com">Email ↗</a>
+        <a href="#shop" data-todo="替换为 Ko-fi 主页链接">Ko-fi ↗</a>
+        <a href="#shop" data-todo="替换为 Payhip 小店链接">Payhip ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 右侧滚动内容 -->
+  <main>
+    <!-- 01 关于 -->
+    <section id="about" class="rv">
+      <div class="sec-head"><span class="no">01</span><h2>多面的我 · Profile</h2></div>
+      <div class="prose">
+        <p>2017 至 2022 年，我在<strong>瑞银资产管理（UBS）</strong>做了五年财富规划师，上海财经大学商科出身，已通过 <strong>CFA 二级</strong>。老本行教会我把关系当资产、把情绪当波动——做长期价值判断。</p>
+        <p>离开金融机构后，我把时间和精力投进两件具体的事：做给中国旅行者的境外深度游品牌<strong>「岛与雪」</strong>，以及给旅行社、婚庆同行开发开箱即用的计算器与 AI 自动化工具。信条只有一句：<strong>先跑通收款，再谈规模。</strong></p>
+        <p>工作之外长期定投纳斯达克，创作并主持线上推理游戏《雾港议会》；排在日程表上的下一站是格鲁吉亚、菲律宾和一场 17 天的北欧大环线。</p>
+      </div>
+
+      <div class="facets">
+        <div class="facet">
+          <div class="k"><span>01 / Travel</span><span>岛与雪</span></div>
+          <h3>境外深度游</h3>
+          <p>马尔代夫选岛、北欧冰雪、中国入境定制三条主线；沉淀 36 座度假岛数据库，常年招领队与旅伴。</p>
+        </div>
+        <div class="facet">
+          <div class="k"><span>02 / Systems</span><span>B2B &amp; AI</span></div>
+          <h3>白标工具与自动化</h3>
+          <p>选岛器、报价计算器、婚礼预算器白标授权；帮小团队把线索跟进、客服草稿与数据同步交给机器。</p>
+        </div>
+        <div class="facet">
+          <div class="k"><span>03 / Capital</span><span>UBS · CFA II</span></div>
+          <h3>理财与长期定投</h3>
+          <p>五年财富规划底子，持续定投纳斯达克指数。不被短期噪音牵着走。</p>
+        </div>
+        <div class="facet">
+          <div class="k"><span>04 / Life</span><span>ESTP</span></div>
+          <h3>推理游戏与人生清单</h3>
+          <p>原创线上推理《雾港议会》主持人；人生清单正在推进冰岛极光、赛车执照与 15 位网友面基。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 作品 -->
+    <section id="works" class="rv">
+      <div class="sec-head"><span class="no">02</span><h2>在线作品 · Interactive Tools</h2></div>
+      <div class="list">
+        <a class="row" href="#contact" data-todo="替换为选岛器在线版链接">
+          <div class="spec-box">
+            <img src="assets/maldives.jpg" alt="" onerror="this.remove()">
+            <div class="spec-top"><span>TOOL 01</span><span>36 ISLANDS</span></div>
+            <div class="spec-bars"><span class="a"></span><span class="b"></span><span class="c"></span></div>
+            <div class="spec-foot">FILTER · TRANSFER</div>
+          </div>
+          <div>
+            <h3>马尔代夫选岛器 <span class="arr">↗</span></h3>
+            <p>36 座度假岛可搜可筛：按预算、上岛方式、房型与同行人群即时匹配，附往返交通参考价。</p>
+            <div class="tags"><span>在线实测版</span><span>白标授权 $349</span></div>
+          </div>
+        </a>
+
+        <a class="row" href="#contact" data-todo="替换为报价计算器产品页链接">
+          <div class="spec-box">
+            <img src="assets/iceland.jpg" alt="" onerror="this.remove()">
+            <div class="spec-top"><span>TOOL 02</span><span>INSTANT QUOTE</span></div>
+            <div class="spec-bars"><span class="b"></span><span class="a"></span><span class="c"></span></div>
+            <div class="spec-foot">DAYS × PAX · B2B</div>
+          </div>
+          <div>
+            <h3>旅行报价计算器 <span class="arr">↗</span></h3>
+            <p>面向旅行社的自助核价工具：客人勾选天数、人数与体验项目当场出价。已交付冰岛地接社定制版。</p>
+            <div class="tags"><span>冰岛地接案例</span><span>白标授权 $349</span></div>
+          </div>
+        </a>
+
+        <a class="row" href="#contact" data-todo="替换为婚礼预算估算器链接">
+          <div class="spec-box">
+            <img src="assets/wedding.jpg" alt="" onerror="this.remove()">
+            <div class="spec-top"><span>TOOL 03</span><span>3 THEMES</span></div>
+            <div class="spec-bars"><span class="c"></span><span class="b"></span><span class="a"></span></div>
+            <div class="spec-foot">WEDDING ESTIMATE</div>
+          </div>
+          <div>
+            <h3>婚礼预算估算器 <span class="arr">↗</span></h3>
+            <p>新人填写偏好即生成预算分布，替婚庆团队省去一半初筛沟通时间。内置三套视觉风格演示。</p>
+            <div class="tags"><span>三套演示</span><span>白标 Lite $499</span></div>
+          </div>
+        </a>
+      </div>
+
+      <div class="nums">
+        <div><b>36</b><span>马代度假岛在库</span></div>
+        <div><b>39</b><span>页北欧可售攻略</span></div>
+        <div><b>17</b><span>天北欧大环线</span></div>
+        <div><b>05</b><span>门生意并行运转</span></div>
+      </div>
+    </section>
+
+    <!-- 03 小店 -->
+    <section id="shop" class="rv">
+      <div class="sec-head"><span class="no">03</span><h2>数字产品 · Digital Shelf</h2></div>
+      <div class="shop">
+        <a class="item" href="#contact" data-todo="替换为商品链接">
+          <span class="idx">01</span>
+          <div><h3>马尔代夫选岛包（网页版）</h3><p>36 岛完整筛选权限，付款即得在线链接</p></div>
+          <span class="price">$19.90 ↗</span>
+        </a>
+        <a class="item" href="#contact" data-todo="替换为商品链接">
+          <span class="idx">02</span>
+          <div><h3>冰岛 · 挪威 · 瑞士 18 天攻略</h3><p>双人行程全案，含 PDF 与可编辑 Word 版</p></div>
+          <span class="price">$25 起 ↗</span>
+        </a>
+        <a class="item" href="#contact" data-todo="替换为商品链接">
+          <span class="idx">03</span>
+          <div><h3>双人蜜月行程定制</h3><p>按天数分档，一对一量身排程</p></div>
+          <span class="price">$65 起 ↗</span>
+        </a>
+        <a class="item" href="#contact" data-todo="替换为商品链接">
+          <span class="idx">04</span>
+          <div><h3>北欧 &amp; 马代机票捡漏周报</h3><p>每周低价航线汇总，支持 7 天免费试用</p></div>
+          <span class="price">$5 / 月 ↗</span>
+        </a>
+        <a class="item" href="#contact" data-todo="替换为 Ko-fi 货架链接">
+          <span class="idx">05</span>
+          <div><h3>Ko-fi &amp; Payhip 完整货架（11 件）</h3><p>中国入境指南、民宿入住手册、年度计划模板等</p></div>
+          <span class="price">全部商品 ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 04 服务 -->
+    <section id="services" class="rv">
+      <div class="sec-head"><span class="no">04</span><h2>委托与合作 · Services</h2></div>
+      <div class="list">
+        <div class="row svc-row">
+          <div class="meta">$500 起</div>
+          <div>
+            <h3>AI 自动化定制</h3>
+            <p>围绕旅行与咨询生意的落地自动化：线索跟进、客服回复草稿、跨表数据同步与定制计算器。只做算得清回报的环节。</p>
+          </div>
+        </div>
+        <div class="row svc-row">
+          <div class="meta">$349 起</div>
+          <div>
+            <h3>白标工具授权</h3>
+            <p>选岛器、旅行报价计算器、婚礼预算估算器换上你的品牌与域名即可上线接客，首单试点价透明固定。</p>
+          </div>
+        </div>
+        <div class="row svc-row">
+          <div class="meta">$500 起</div>
+          <div>
+            <h3>高客单旅行定制 &amp; 领队招募</h3>
+            <p>马代选岛、北欧冰雪、中国入境深度游一对一排全程。「岛与雪」长期招募懂玩、会带队的兼职/全职领队。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 联系 -->
+    <section id="contact" class="rv">
+      <div class="sec-head"><span class="no">05</span><h2>联系 · Contact</h2></div>
+      <div class="contact-box">
+        <h3>先聊清楚需求，合适再开工。</h3>
+        <p>买白标工具、谈自动化定制、排双人行程，或者想来「岛与雪」带队出发——直接发邮件就好，通常当天回复。</p>
+        <div class="cta-bar">
+          <button type="button" class="mail" id="mail" data-mail="nguyenphuongtrinh38370@gmail.com">
+            <span>nguyenphuongtrinh38370@gmail.com</span>
+            <em id="mailhint">点击复制</em>
+          </button>
+          <a class="ext-link" href="mailto:nguyenphuongtrinh38370@gmail.com">直接写邮件 ↗</a>
+        </div>
+        <footer>
+          © Leona · 「岛与雪 Islands &amp; Snow」是我的境外旅行品牌，也是多面生活里的其中一面。
+        </footer>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const spot=document.getElementById('spot');
+  addEventListener('pointermove',e=>{
+    spot.style.setProperty('--x',e.clientX+'px');
+    spot.style.setProperty('--y',e.clientY+'px');
+  },{passive:true});
+
+  const revs=[...document.querySelectorAll('.rv')];
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{
+      if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}
+    }),{threshold:.05,rootMargin:'0px 0px 40px 0px'});
+    revs.forEach(el=>io.observe(el));
+  }else{
+    revs.forEach(el=>el.classList.add('on'));
+  }
+
+  const links=[...document.querySelectorAll('#nav a')];
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  const spy=()=>{
+    let cur=0;
+    secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<=innerHeight*.38)cur=i;});
+    links.forEach((a,i)=>a.classList.toggle('on',i===cur));
+  };
+  addEventListener('scroll',spy,{passive:true});
+  spy();
+
+  const mail=document.getElementById('mail'),hint=document.getElementById('mailhint');
+  mail.addEventListener('click',async()=>{
+    try{
+      await navigator.clipboard.writeText(mail.dataset.mail);
+      hint.textContent='已复制 ✓';
+    }catch{
+      location.href='mailto:'+mail.dataset.mail;
+    }
+    setTimeout(()=>{hint.textContent='点击复制';},1800);
+  });
+</script>
+</body>
+</html>
